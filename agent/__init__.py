@@ -1,0 +1,1 @@
+"""Weekend Buddy agent package."""
