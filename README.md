@@ -53,6 +53,26 @@ curl -X POST http://localhost:8000/demo/plan \
   -d '{"user_id":"u1","text":"周六下午想在静安寺附近组个熟人桌游局，预算100-200，不要太尬"}'
 ```
 
+## ngrokd configuration (for local webhook)
+
+When testing Feishu callbacks from your local machine, expose the local service with ngrokd/ngrok:
+
+1. Start the app locally:
+   - `python main.py`
+2. In another terminal, start tunnel:
+   - `ngrok http 8000`
+3. Copy the public HTTPS URL from ngrok output (example: `https://abc123.ngrok-free.app`)
+4. Use this URL in Feishu:
+   - Event Subscription URL: `https://abc123.ngrok-free.app/feishu/events`
+   - Card Callback URL: `https://abc123.ngrok-free.app/feishu/card-callback`
+
+Optional: if you use a custom ngrok config file:
+
+```bash
+ngrok config add-authtoken <your-ngrok-token>
+ngrok http --config ~/.config/ngrok/ngrok.yml 8000
+```
+
 ## Feishu integration
 
 1. Event Subscription URL:
@@ -65,7 +85,10 @@ curl -X POST http://localhost:8000/demo/plan \
    - `FEISHU_APP_ID`
    - `FEISHU_APP_SECRET`
    - `FEISHU_VERIFICATION_TOKEN`
-5. Publish app version and test in Feishu chat.
+5. Recommended permission scopes for this demo:
+   - `im:message:send` (send messages)
+   - contact scope read permissions for `contact/v3/scopes` (used by "send to all app users")
+6. Publish app version and test in Feishu chat.
 
 ## Card actions
 

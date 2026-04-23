@@ -81,7 +81,6 @@ def build_weekend_card(preference: UserPreference, result: AgentOutput) -> Dict[
             "text": {"tag": "lark_md", "content": f"**邀约文案**\n{result.invite_text}"},
         }
     )
-
     return {
         "msg_type": "interactive",
         "card": {
@@ -128,24 +127,50 @@ def build_confirmed_card(option_index: str, option_name: str, invite_text: str) 
                     "elements": [
                         {
                             "tag": "plain_text",
-                            "content": "Tip: 你可以直接复制上面的文案，转发到目标群进行确认。",
+                            "content": "Tip: 可填写目标ID后点击“发送到指定对象”，支持群聊(chat_id, oc_)和个人(open_id, ou_)。",
                         }
                     ],
                 },
                 {
-                    "tag": "action",
-                    "actions": [
+                    "tag": "form",
+                    "name": "send_target_form",
+                    "elements": [
+                        {
+                            "tag": "select_static",
+                            "placeholder": {"tag": "plain_text", "content": "选择目标类型（默认应用内所有人）"},
+                            "value": "all_open_ids",
+                            "name": "target_type",
+                            "options": [
+                                {"text": {"tag": "plain_text", "content": "应用内所有已触达用户"}, "value": "all_open_ids"},
+                                {"text": {"tag": "plain_text", "content": "群聊 chat_id (oc_...)"}, "value": "chat_id"},
+                                {"text": {"tag": "plain_text", "content": "个人 open_id (ou_...)"}, "value": "open_id"},
+                            ],
+                        },
+                        {
+                            "tag": "input",
+                            "label": {"tag": "plain_text", "content": "目标ID（选填）"},
+                            "name": "target_id",
+                            "required": False,
+                            "placeholder": {"tag": "plain_text", "content": "选择个人/群聊时填写；全员发送可留空"},
+                        },
                         {
                             "tag": "button",
-                            "text": {"tag": "plain_text", "content": "发送到群聊"},
+                            "name": "send_target_submit",
+                            "action_type": "form_submit",
+                            "text": {"tag": "lark_md", "content": "发送到指定对象"},
                             "type": "primary",
                             "value": {
-                                "action_type": "send_to_group",
+                                "action_type": "send_anywhere",
                                 "option_index": str(option_index),
                                 "option_name": option_name,
                                 "invite_text": invite_text,
                             },
                         },
+                    ],
+                },
+                {
+                    "tag": "action",
+                    "actions": [
                         {
                             "tag": "button",
                             "text": {"tag": "plain_text", "content": "标记已成局"},
@@ -154,7 +179,7 @@ def build_confirmed_card(option_index: str, option_name: str, invite_text: str) 
                                 "option_index": str(option_index),
                                 "option_name": option_name,
                             },
-                        },
+                        }
                     ],
                 },
             ],

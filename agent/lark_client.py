@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict
+from typing import Any, Dict, Set
 
 import httpx
 
@@ -76,3 +76,40 @@ class LarkClient:
         if data.get("code") != 0:
             raise RuntimeError(f"Feishu API business error: {data}")
         return data
+
+    @staticmethod
+    def _collect_open_ids(node: Any) -> Set[str]:
+        found: Set[str] = set()
+        if isinstance(node, str):
+            if node.startswith("ou_"):
+                found.add(node)
+            return found
+        if isinstance(node, dict):
+            for value in node.values():
+                found.update(LarkClient._collect_open_ids(value))
+            return found
+        if isinstance(node, list):
+            for item in node:
+                found.update(LarkClient._collect_open_ids(item))
+            return found
+        return found
+
+    def list_scoped_open_ids(self) -> Set[str]:
+        """Read open_ids from app contact scopes.
+
+        Requires contact-related permissions enabled in Feishu app.
+        """
+        token = self._tenant_access_token()
+        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.get(
+                f"{self.base}/contact/v3/scopes",
+                headers=headers,
+                params={"user_id_type": "open_id", "department_id_type": "open_department_id"},
+            )
+            if resp.status_code >= 400:
+                self._raise_with_feishu_detail(resp)
+            data = resp.json()
+        if data.get("code") != 0:
+            raise RuntimeError(f"Feishu API business error: {data}")
+        return self._collect_open_ids(data.get("data", {}))
